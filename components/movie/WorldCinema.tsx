@@ -28,7 +28,7 @@ export function WorldCinema({ groups }: { groups: CinemaGroupData[] }) {
           <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
             🌍 World Cinema
           </h2>
-          <p className="mt-0.5 text-sm text-zinc-500">
+          <p className="mt-0.5 text-sm text-zinc-400">
             Trending films from around the world
           </p>
         </div>

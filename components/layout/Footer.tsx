@@ -12,10 +12,10 @@ export function Footer() {
                 <Clapperboard className="h-5 w-5 text-white" />
               </span>
               <span className="text-lg font-extrabold tracking-tight">
-                Cine<span className="text-brand">holic</span>
+                Cine<span className="text-[#ff5252]">holic</span>
               </span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-zinc-500">
+            <p className="mt-4 max-w-sm text-sm leading-6 text-zinc-400">
               Your one-stop destination for discovering, rating and reviewing movies.
               Explore trending hits, timeless classics and everything in between.
             </p>
@@ -33,7 +33,7 @@ export function Footer() {
                 { href: "/movies?category=upcoming", label: "Upcoming" },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-zinc-500 transition-colors hover:text-white">
+                  <Link href={l.href} className="text-zinc-400 transition-colors hover:text-white">
                     {l.label}
                   </Link>
                 </li>
@@ -53,7 +53,7 @@ export function Footer() {
                 { href: "/register", label: "Sign up" },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-zinc-500 transition-colors hover:text-white">
+                  <Link href={l.href} className="text-zinc-400 transition-colors hover:text-white">
                     {l.label}
                   </Link>
                 </li>
@@ -63,16 +63,16 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-line pt-6 sm:flex-row">
-          <p className="text-xs text-zinc-600">
+          <p className="text-xs text-zinc-400">
             © {new Date().getFullYear()} Cineholic. All rights reserved.
           </p>
-          <p className="text-xs text-zinc-600">
+          <p className="text-xs text-zinc-400">
             Movie data & imagery provided by{" "}
             <a
               href="https://www.themoviedb.org"
               target="_blank"
               rel="noreferrer noopener"
-              className="text-zinc-400 transition-colors hover:text-brand"
+              className="font-medium text-white underline decoration-white/40 underline-offset-2 transition-colors hover:text-accent"
             >
               TMDB
             </a>

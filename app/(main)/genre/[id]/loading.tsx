@@ -1,5 +1,5 @@
 import { BrowseSkeleton } from "@/components/skeletons/BrowseSkeleton";
 
 export default function Loading() {
-  return <BrowseSkeleton />;
+  return <BrowseSkeleton tabs={false} />;
 }

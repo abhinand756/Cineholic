@@ -304,7 +304,7 @@ export default async function ProfilePage() {
             <Eye className="h-5 w-5 text-brand" />
             <h2 className="text-xl font-bold">Recently viewed</h2>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(165px,1fr))] gap-5 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] md:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] lg:grid-cols-[repeat(auto-fit,minmax(225px,1fr))]">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-5 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(215px,1fr))]">
             {recent.map((movie) => (
               <MovieCard key={movie!.id} movie={movie!} />
             ))}
@@ -382,7 +382,7 @@ export default async function ProfilePage() {
             cta="Discover movies"
           />
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(165px,1fr))] gap-5 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] md:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] lg:grid-cols-[repeat(auto-fit,minmax(225px,1fr))]">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-5 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(215px,1fr))]">
             {movies.map((movie) => (
               <MovieCard key={movie!.id} movie={movie!} />
             ))}

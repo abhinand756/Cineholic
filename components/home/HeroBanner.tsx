@@ -51,7 +51,9 @@ export function HeroBanner({
         {movies.map((movie, i) => (
           <motion.div
             key={movie.id}
-            initial={{ opacity: 0, scale: 1.05 }}
+            initial={
+              i === current ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.05 }
+            }
             animate={
               i === current
                 ? { opacity: 1, scale: 1 }
@@ -63,11 +65,11 @@ export function HeroBanner({
           >
             {movie.backdrop_path ? (
               <Image
-                src={backdropImage(movie.backdrop_path, "original") ?? ""}
+                src={backdropImage(movie.backdrop_path, "w1280") ?? ""}
                 alt={movie.title}
                 fill
                 priority={i === 0}
-                sizes="100vw"
+                sizes="(min-width: 1920px) 1920px, 100vw"
                 className="object-cover object-center"
               />
             ) : (
@@ -81,7 +83,7 @@ export function HeroBanner({
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/50 to-transparent" />
 
       <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-28 sm:px-6 lg:px-8">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={active.id}
             initial={{ opacity: 0, y: 24 }}
@@ -177,7 +179,7 @@ export function HeroBanner({
             key={movie.id}
             onClick={() => goTo(i)}
             aria-label={`Go to slide ${i + 1}`}
-            className="group relative flex items-center"
+            className="group relative flex items-center rounded-full px-[9px] py-[9px]"
           >
             <span
               className={`block h-1.5 overflow-hidden rounded-full bg-white/20 transition-all duration-300 ${

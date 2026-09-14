@@ -31,7 +31,7 @@ export function MovieRow({ title, subtitle, movies, viewAllHref }: MovieRowProps
         <div className="min-w-0">
           <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
           {subtitle && (
-            <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>
+            <p className="mt-0.5 text-sm text-zinc-400">{subtitle}</p>
           )}
         </div>
         {viewAllHref && (

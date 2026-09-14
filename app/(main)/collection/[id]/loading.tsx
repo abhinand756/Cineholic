@@ -1,8 +1,13 @@
-import { SkeletonHeading, SkeletonText, Shimmer } from "@/components/skeletons/primitives";
+import {
+  SkeletonGrid,
+  SkeletonHeading,
+  SkeletonText,
+  Shimmer,
+} from "@/components/skeletons/primitives";
 
 export default function Loading() {
   return (
-    <div>
+    <div aria-hidden>
       <div className="relative">
         <Shimmer className="h-[46vh] w-full min-h-[280px]" />
       </div>
@@ -19,7 +24,7 @@ export default function Loading() {
       </div>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SkeletonHeading className="mb-4 h-7 w-52" />
-        <Shimmer className="grid grid-cols-2 gap-4 h-96 rounded-2xl sm:grid-cols-3 lg:grid-cols-4" />
+        <SkeletonGrid count={12} />
       </div>
     </div>
   );

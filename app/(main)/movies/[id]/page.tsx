@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  ArrowRight,
   Calendar,
   Clapperboard,
   Clock,
@@ -106,17 +107,17 @@ export default async function MoviePage({ params }: RouteParams) {
         upvoteCount: c.upvotes?.length ?? 0,
         upvotedByMe: userId
           ? Boolean(
-              c.upvotes?.find(
-                (u: { userId: string }) => String(u.userId) === userId
-              )
+            c.upvotes?.find(
+              (u: { userId: string }) => String(u.userId) === userId
             )
+          )
           : false,
         createdAt: (c.createdAt as Date).toISOString(),
       }));
     })(),
   ]);
 
-  const backdrop = backdropImage(movie.backdrop_path, "original");
+  const backdrop = backdropImage(movie.backdrop_path, "w1280");
   const poster = posterImage(movie.poster_path, "w780");
   const director = getDirector(movie.credits);
   const trailer = movie.videos?.results.find(
@@ -138,7 +139,7 @@ export default async function MoviePage({ params }: RouteParams) {
               alt={movie.title}
               fill
               priority
-              sizes="100vw"
+              sizes="(min-width: 1920px) 1920px, 100vw"
               className="object-cover object-center"
             />
           ) : (
@@ -251,10 +252,10 @@ export default async function MoviePage({ params }: RouteParams) {
                 <Calendar className="h-4 w-4" />
                 {movie.release_date
                   ? new Date(movie.release_date).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })
                   : "Unknown release date"}
               </span>
               {movie.runtime ? (
@@ -410,9 +411,10 @@ export default async function MoviePage({ params }: RouteParams) {
                   </h2>
                   <Link
                     href={`/movies/${movieId}/crew`}
-                    className="text-sm font-medium text-brand hover:underline"
+                    className="flex items-center gap-0 text-sm font-medium text-brand hover:underline"
                   >
-                    Full cast &amp; crew →
+                    Full cast &amp; crew
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
                 <CastCarousel cast={movie.credits.cast} />

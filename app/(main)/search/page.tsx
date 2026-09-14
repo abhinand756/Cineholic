@@ -45,12 +45,7 @@ export default async function SearchPage({
         </Suspense>
       ) : (
         <div className="py-16 text-center text-sm text-zinc-600">
-          Start typing to search for movies or actors, for example{" "}
-          <span className="font-medium text-zinc-400">
-            &ldquo;Inception&rdquo;, &ldquo;Interstellar&rdquo;,
-            &ldquo;Christopher Nolan&rdquo;
-          </span>
-          …
+          Start typing to search for movies or actors
         </div>
       )}
     </div>

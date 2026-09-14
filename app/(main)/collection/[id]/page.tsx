@@ -37,7 +37,7 @@ export default async function CollectionPage({ params }: RouteParams) {
     return <LoadError message="Couldn't load this collection." backHref="/movies" />;
   }
 
-  const backdrop = backdropImage(collection.backdrop_path, "original");
+  const backdrop = backdropImage(collection.backdrop_path, "w1280");
   const poster = posterImage(collection.poster_path, "w500");
 
   return (
