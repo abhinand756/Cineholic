@@ -213,7 +213,7 @@ export function MovieInteractions({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 10, scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                  className="absolute left-0 z-50 mt-3 min-w-[264px] rounded-2xl border border-line bg-surface p-3 shadow-2xl shadow-black/50"
+                  className="absolute right-0 z-50 mt-3 min-w-[264px] rounded-2xl border border-line bg-surface p-3 shadow-2xl shadow-black/50"
                 >
                   <div className="mb-2 flex items-center justify-between px-1">
                     <span className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">

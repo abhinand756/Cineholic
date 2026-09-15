@@ -43,7 +43,7 @@ export default async function HomePage() {
       safeFetch(() => tmdb.genres(), { genres: [] }),
     ]);
 
-  const heroMovies = trending.results.slice(0, 7).filter((m) => m.backdrop_path);  
+  const heroMovies = trending.results.slice(0, 7).filter((m) => m.backdrop_path);
 
   const hasAnyData =
     trending.results.length > 0 || popular.results.length > 0;

@@ -52,7 +52,7 @@ export default async function GenrePage({ params, searchParams }: RouteParams) {
   if (!genre) notFound();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 w-full">
       <div className="mb-8">
         <h1 className="text-3xl font-extrabold tracking-tight">
           {genre.name} <span className="text-brand">Movies</span>

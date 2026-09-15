@@ -173,17 +173,17 @@ export function HeroBanner({
       </button>
 
       {/* Indicators */}
-      <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+      <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0">
         {movies.slice(0, 6).map((movie, i) => (
           <button
             key={movie.id}
             onClick={() => goTo(i)}
             aria-label={`Go to slide ${i + 1}`}
-            className="group relative flex items-center rounded-full px-[9px] py-[9px]"
+            className="group relative flex items-center rounded-full px-[4px] py-[9px]"
           >
             <span
               className={`block h-1.5 overflow-hidden rounded-full bg-white/20 transition-all duration-300 ${
-                i === current ? "w-10" : "w-1.5"
+                i === current ? "w-6" : "w-1.5"
               }`}
             >
               {i === current && (

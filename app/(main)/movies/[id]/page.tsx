@@ -39,6 +39,7 @@ import { WhereToWatch } from "@/components/movie/WhereToWatch";
 import { MovieGallery } from "@/components/movie/MovieGallery";
 import { ShareButton } from "@/components/movie/ShareButton";
 import { CriticReviews } from "@/components/movie/CriticReviews";
+import { TrailerModal } from "@/components/movie/TrailerModal";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -221,19 +222,7 @@ export default async function MoviePage({ params }: RouteParams) {
               ))}
             </div>
 
-            {trailer && (
-              <a
-                href={`https://www.youtube.com/watch?v=${trailer.key}`}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="mt-5 flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-brand hover:border-brand"
-              >
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-                Watch Trailer
-              </a>
-            )}
+            {trailer && <TrailerModal trailer={trailer} />}
           </div>
 
           {/* Main column */}
