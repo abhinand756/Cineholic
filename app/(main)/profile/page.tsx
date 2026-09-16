@@ -7,7 +7,6 @@ import {
   Flame,
   Heart,
   MessageSquare,
-  Pencil,
   Star,
   Trophy,
 } from "lucide-react";
@@ -51,7 +50,6 @@ export default async function ProfilePage() {
   const dbUser = await User.findById(userId).lean();
   const displayName = dbUser?.name ?? session.user.name ?? "";
   const displayImage = dbUser?.image ?? session.user.image ?? null;
-  const coverImage = dbUser?.coverImage ?? null;
 
   const [ratings, likeCount, commentCount, watchlistItems, recentViews] =
     await Promise.all([
@@ -148,34 +146,11 @@ export default async function ProfilePage() {
   const genreNames = await tmdb.genres();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 w-full">
       {/* Header card */}
       <div className="relative overflow-hidden rounded-3xl border border-line bg-surface">
-        <div className="relative h-32">
-          {coverImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={coverImage}
-              alt="Cover"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="h-full w-full bg-gradient-to-r from-brand/25 via-brand/5 to-accent/10" />
-          )}
-          <EditProfileModal
-            initialName={displayName}
-            initialImage={displayImage}
-            initialCoverImage={coverImage}
-          >
-            <button
-              type="button"
-              className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-black/60"
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              Edit profile
-            </button>
-          </EditProfileModal>
-        </div>
+        <div className="h-32 bg-gradient-to-r from-brand/25 via-brand/5 to-accent/10" />
+        <EditProfileModal initialName={displayName} />
         <div className="px-6 pb-6 sm:px-8">
           <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end">
             <Avatar className="h-24 w-24 border-4 border-surface shadow-xl">

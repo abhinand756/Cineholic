@@ -6,7 +6,6 @@ export interface IUser {
   email?: string | null;
   emailVerified?: Date | null;
   image?: string | null;
-  coverImage?: string | null;
   password?: string | null;
   createdAt?: Date;
 }
@@ -17,7 +16,6 @@ const UserSchema = new Schema<IUser>(
     email: { type: String, unique: true, sparse: true },
     emailVerified: { type: Date },
     image: { type: String },
-    coverImage: { type: String },
     password: { type: String, select: false },
   },
   {

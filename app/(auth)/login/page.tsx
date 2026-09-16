@@ -12,7 +12,7 @@ function showOAuthProviders(): boolean {
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-center text-2xl font-bold tracking-tight">
+      <h1 className="text-center text-2xl font-bold tracking-tight mb-3">
         Welcome back
       </h1>
       <p className="mt-2 text-center text-sm text-zinc-400">

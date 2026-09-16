@@ -3,8 +3,8 @@ import { Clapperboard } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-line bg-[#0b0b0d]">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <footer className="mt-6 lg:mt-10 border-t border-line bg-[#0b0b0d]">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <Link href="/" className="flex items-center gap-2">
@@ -12,12 +12,16 @@ export function Footer() {
                 <Clapperboard className="h-5 w-5 text-white" />
               </span>
               <span className="text-lg font-extrabold tracking-tight">
-                Cine<span className="text-[#ff5252]">holic</span>
+                Cine<span className="text-brand">holic</span>
               </span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-6 text-zinc-400">
               Your one-stop destination for discovering, rating and reviewing movies.
               Explore trending hits, timeless classics and everything in between.
+            </p>
+
+            <p className="mt-4 text-sm text-white font-medium">Created by{" "}
+              <Link href="https://abhinand.dev" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">Abhinand</Link>
             </p>
           </div>
 

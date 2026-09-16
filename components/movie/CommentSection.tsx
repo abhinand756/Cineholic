@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -37,6 +37,21 @@ export function CommentSection({
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [text, setText] = useState("");
   const [posting, setPosting] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (status !== "authenticated" || session?.user?.image) return;
+    let cancelled = false;
+    fetch("/api/current-user")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled) setAvatarUrl(data?.user?.image ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status, session?.user?.image]);
 
   const submit = async () => {
     const trimmed = text.trim();
@@ -93,6 +108,8 @@ export function CommentSection({
     }
   };
 
+  const avatarSrc = session?.user?.image ?? avatarUrl;
+
   return (
     <section id="comments" className="scroll-mt-24">
       <div className="mb-5 flex items-center gap-2">
@@ -106,8 +123,8 @@ export function CommentSection({
       {status === "authenticated" && session?.user ? (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
           <Avatar className="h-10 w-10">
-            {session.user.image ? (
-              <AvatarImage src={session.user.image} alt={session.user.name ?? ""} />
+            {avatarSrc ? (
+              <AvatarImage src={avatarSrc} alt={session.user.name ?? ""} />
             ) : null}
             <AvatarFallback>{getInitials(session.user.name)}</AvatarFallback>
           </Avatar>

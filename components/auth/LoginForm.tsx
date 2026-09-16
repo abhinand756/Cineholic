@@ -1,104 +1,84 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Loader2, LogIn } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import { authenticate, oauthSignIn } from "./actions";
+import type { LoginState } from "./actions";
+
+const initialState: LoginState = { error: null };
 
 export function LoginForm({ showOAuth }: { showOAuth: boolean }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") ?? "/";
+  const rawCallbackUrl = searchParams.get("callbackUrl");
+  const callbackUrl =
+    rawCallbackUrl && rawCallbackUrl.startsWith("/") && !rawCallbackUrl.startsWith("//")
+      ? rawCallbackUrl
+      : "/";
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [providerLoading, setProviderLoading] = useState<string | null>(null);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-
-    setLoading(false);
-
-    if (res?.error) {
-      setError("Invalid email or password");
-      return;
-    }
-
-    router.push(callbackUrl);
-    router.refresh();
-  };
-
-  const oauth = async (provider: "google" | "github") => {
-    if (providerLoading) return;
-    setProviderLoading(provider);
-    await signIn(provider, { callbackUrl });
-  };
+  const [state, formAction, pending] = useActionState(authenticate, initialState);
 
   return (
-    <motion.form
-      onSubmit={submit}
+    <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
       className="space-y-4"
     >
-      {error && (
-        <motion.p
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"
-        >
-          {error}
-        </motion.p>
-      )}
+      <form action={formAction} className="space-y-4">
+        <input type="hidden" name="redirectTo" value={callbackUrl} />
 
-      <div className="space-y-1.5">
-        <label htmlFor="email" className="text-sm font-medium text-zinc-300">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          className="h-12 w-full rounded-xl border border-line bg-surface-2 px-4 text-sm placeholder:text-zinc-600 focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
-        />
-      </div>
+        {state.error && (
+          <motion.p
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+          >
+            {state.error}
+          </motion.p>
+        )}
 
-      <div className="space-y-1.5">
-        <label htmlFor="password" className="text-sm font-medium text-zinc-300">
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          className="h-12 w-full rounded-xl border border-line bg-surface-2 px-4 text-sm placeholder:text-zinc-600 focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
-        />
-      </div>
+        <div className="space-y-1.5">
+          <label htmlFor="email" className="text-sm font-medium text-zinc-300">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            placeholder="you@example.com"
+            className="h-12 w-full rounded-xl border border-line bg-surface-2 px-4 text-sm placeholder:text-zinc-600 focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
+          />
+        </div>
 
-      <Button type="submit" disabled={loading} className="w-full gap-2" size="lg">
-        {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <LogIn className="h-5 w-5" />}
-        {loading ? "Signing in…" : "Sign in"}
-      </Button>
+        <div className="space-y-1.5">
+          <label htmlFor="password" className="text-sm font-medium text-zinc-300">
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            placeholder="••••••••"
+            className="h-12 w-full rounded-xl border border-line bg-surface-2 px-4 text-sm placeholder:text-zinc-600 focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
+          />
+        </div>
+
+        <Button type="submit" disabled={pending} className="w-full gap-2" size="lg">
+          {pending ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <LogIn className="h-5 w-5" />
+          )}
+          {pending ? "Signing in…" : "Sign in"}
+        </Button>
+      </form>
 
       {showOAuth && (
         <>
@@ -109,38 +89,45 @@ export function LoginForm({ showOAuth }: { showOAuth: boolean }) {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => oauth("google")}
-              disabled={providerLoading !== null}
-              className="gap-2"
-            >
-              {providerLoading === "google" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <GoogleIcon />
-              )}
-              Google
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => oauth("github")}
-              disabled={providerLoading !== null}
-              className="gap-2"
-            >
-                {providerLoading === "github" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <GithubIcon className="h-4 w-4" />
-                )}
-                GitHub
-            </Button>
+            <OAuthButton provider="google" redirectTo={callbackUrl} />
+            <OAuthButton provider="github" redirectTo={callbackUrl} />
           </div>
         </>
       )}
-    </motion.form>
+    </motion.div>
+  );
+}
+
+function OAuthButton({
+  provider,
+  redirectTo,
+}: {
+  provider: "google" | "github";
+  redirectTo: string;
+}) {
+  return (
+    <form action={oauthSignIn} className="contents">
+      <input type="hidden" name="provider" value={provider} />
+      <input type="hidden" name="redirectTo" value={redirectTo} />
+      <OAuthSubmit provider={provider} />
+    </form>
+  );
+}
+
+function OAuthSubmit({ provider }: { provider: "google" | "github" }) {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button type="submit" variant="outline" disabled={pending} className="w-full gap-2">
+      {pending ? (
+        <Loader2 className="h-4 w-4 animate-spin" />
+      ) : provider === "google" ? (
+        <GoogleIcon />
+      ) : (
+        <GithubIcon className="h-4 w-4" />
+      )}
+      {provider === "google" ? "Google" : "GitHub"}
+    </Button>
   );
 }
 

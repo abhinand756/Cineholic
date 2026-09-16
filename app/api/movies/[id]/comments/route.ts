@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import connectToDatabase from "@/lib/mongodb";
 import Comment from "@/models/Comment";
+import User from "@/models/User";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -65,11 +66,13 @@ export async function POST(req: Request, { params }: RouteContext) {
 
     await connectToDatabase();
 
+    const dbUser = await User.findById(session.user.id).select("image name").lean();
+
     const doc = await Comment.create({
       movieId,
       userId: session.user.id,
-      username: session.user.name ?? "Anonymous",
-      userImage: session.user.image ?? null,
+      username: dbUser?.name ?? session.user.name ?? "Anonymous",
+      userImage: dbUser?.image ?? null,
       text,
     });
 

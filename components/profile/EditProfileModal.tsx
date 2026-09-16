@@ -1,18 +1,11 @@
 "use client";
 
-import {
-  cloneElement,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ImagePlus, KeyRound, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Check, KeyRound, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { resizeImage } from "@/lib/resize-image";
 import { cn } from "@/lib/utils";
 
 type Tab = "profile" | "password";
@@ -22,24 +15,14 @@ const inputClass =
 
 export function EditProfileModal({
   initialName,
-  initialImage,
-  initialCoverImage,
-  children,
 }: {
   initialName: string | null;
-  initialImage: string | null;
-  initialCoverImage: string | null;
-  children: ReactElement<{ onClick?: () => void }>;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("profile");
 
   const [name, setName] = useState(initialName ?? "");
-  const [image, setImage] = useState<string | null>(initialImage);
-  const [coverImage, setCoverImage] = useState<string | null>(initialCoverImage);
-  const [imageBusy, setImageBusy] = useState(false);
-  const [coverBusy, setCoverBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -51,28 +34,6 @@ export function EditProfileModal({
   const [pwError, setPwError] = useState<string | null>(null);
   const [pwSaved, setPwSaved] = useState(false);
 
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const coverInputRef = useRef<HTMLInputElement>(null);
-
-  const pickImage = async (file: File | undefined, kind: "image" | "cover") => {
-    if (!file) return;
-    if (kind === "image") setImageBusy(true);
-    else setCoverBusy(true);
-    try {
-      const dataUrl = await resizeImage(file, {
-        maxWidth: kind === "image" ? 400 : 1600,
-        maxHeight: kind === "image" ? 400 : 400,
-      });
-      if (kind === "image") setImage(dataUrl);
-      else setCoverImage(dataUrl);
-    } catch {
-      setError("Could not process that image.");
-    } finally {
-      if (kind === "image") setImageBusy(false);
-      else setCoverBusy(false);
-    }
-  };
-
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -82,11 +43,7 @@ export function EditProfileModal({
       const res = await fetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim() || null,
-          image: image && image.trim() ? image.trim() : null,
-          coverImage: coverImage && coverImage.trim() ? coverImage.trim() : null,
-        }),
+        body: JSON.stringify({ name: name.trim() || null }),
       });
       if (res.ok) {
         setSaved(true);
@@ -139,15 +96,21 @@ export function EditProfileModal({
     }
   };
 
-  const trigger = cloneElement(children, {
-    onClick: () => setOpen((o) => !o),
-  });
+  const trigger = (
+    <button
+      type="button"
+      onClick={() => setOpen((o) => !o)}
+      className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-black/60"
+    >
+      <KeyRound className="h-3.5 w-3.5" />
+      Edit profile
+    </button>
+  );
 
   return (
     <>
       {trigger}
       <Modal open={open} onClose={() => setOpen(false)} title="Edit profile">
-        {/* Tabs */}
         <div className="flex gap-1 border-b border-line px-6 pt-4">
           <TabButton active={tab === "profile"} onClick={() => setTab("profile")}>
             Profile
@@ -160,140 +123,18 @@ export function EditProfileModal({
 
         {tab === "profile" ? (
           <form onSubmit={saveProfile} className="space-y-5 px-6 py-5">
-            {/* Cover */}
-            <div>
+            <label className="block">
               <span className="mb-1.5 block text-xs font-medium text-zinc-500">
-                Cover image
+                Display name
               </span>
-              <div className="group relative h-28 overflow-hidden rounded-2xl border border-line bg-surface-2">
-                {coverImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={coverImage}
-                    alt="Cover preview"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-gradient-to-r from-brand/25 via-brand/5 to-accent/10" />
-                )}
-                <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                  <Button
-                    type="button"
-                    variant="glass"
-                    size="sm"
-                    disabled={coverBusy}
-                    onClick={() => coverInputRef.current?.click()}
-                  >
-                    {coverBusy ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <ImagePlus className="h-4 w-4" />
-                    )}
-                    {coverImage ? "Change" : "Upload"}
-                  </Button>
-                  {coverImage && (
-                    <Button
-                      type="button"
-                      variant="glass"
-                      size="sm"
-                      onClick={() => setCoverImage(null)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      Remove
-                    </Button>
-                  )}
-                </div>
-                <input
-                  ref={coverInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    pickImage(e.target.files?.[0], "cover").finally(() => {
-                      e.target.value = "";
-                    })
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              {/* Avatar */}
-              <div className="shrink-0">
-                <span className="mb-1.5 block text-xs font-medium text-zinc-500">
-                  Profile picture
-                </span>
-                <div className="group relative">
-                  <div className="relative h-20 w-20 overflow-hidden rounded-full border border-line bg-surface-2">
-                    {image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={image}
-                        alt="Profile preview"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand to-brand-dim text-lg font-bold text-white">
-                        {(name.trim() || "")
-                          .split(" ")
-                          .map((n) => n[0])
-                          .slice(0, 2)
-                          .join("")
-                          .toUpperCase() || "U"}
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Change profile picture"
-                    onClick={() => imageInputRef.current?.click()}
-                    disabled={imageBusy}
-                    className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-zinc-300 transition-colors hover:text-white disabled:opacity-60"
-                  >
-                    {imageBusy ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Pencil className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                  {image && (
-                    <button
-                      type="button"
-                      aria-label="Remove profile picture"
-                      onClick={() => setImage(null)}
-                      className="absolute -left-1 -bottom-1 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-red-400 transition-colors hover:text-red-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-                <input
-                  ref={imageInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    pickImage(e.target.files?.[0], "image").finally(() => {
-                      e.target.value = "";
-                    })
-                  }
-                />
-              </div>
-
-              {/* Name */}
-              <label className="block flex-1">
-                <span className="mb-1.5 block text-xs font-medium text-zinc-500">
-                  Display name
-                </span>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  maxLength={40}
-                  className={inputClass}
-                />
-              </label>
-            </div>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                maxLength={40}
+                className={inputClass}
+              />
+            </label>
 
             {error && <p className="text-sm text-red-400">{error}</p>}
 

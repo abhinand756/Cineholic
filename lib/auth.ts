@@ -67,6 +67,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (user) {
         token.id = user.id;
       }
+      if (typeof token.picture === "string" && token.picture.startsWith("data:")) {
+        delete token.picture;
+      }
       return token;
     },
     session({ session, token }) {

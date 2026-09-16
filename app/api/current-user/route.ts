@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import connectToDatabase from "@/lib/mongodb";
+import User from "@/models/User";
 
 // GET /api/current-user
 export async function GET() {
@@ -7,12 +9,18 @@ export async function GET() {
   if (!session?.user?.id) {
     return NextResponse.json({ user: null });
   }
+
+  await connectToDatabase();
+  const dbUser = await User.findById(session.user.id)
+    .select("name email image")
+    .lean();
+
   return NextResponse.json({
     user: {
       id: session.user.id,
-      name: session.user.name ?? null,
-      email: session.user.email ?? null,
-      image: session.user.image ?? null,
+      name: dbUser?.name ?? session.user.name ?? null,
+      email: dbUser?.email ?? session.user.email ?? null,
+      image: dbUser?.image ?? null,
     },
   });
 }

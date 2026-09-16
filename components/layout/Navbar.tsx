@@ -55,6 +55,21 @@ export function Navbar() {
   const { data: session, status } = useSession();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (status !== "authenticated" || session?.user?.image) return;
+    let cancelled = false;
+    fetch("/api/current-user")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled) setAvatarUrl(data?.user?.image ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [status, session?.user?.image]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -84,6 +99,8 @@ export function Navbar() {
     .slice(0, 2)
     .join("")
     .toUpperCase();
+
+  const avatarSrc = session?.user?.image ?? avatarUrl;
 
   return (
     <header
@@ -148,8 +165,8 @@ export function Navbar() {
             <div className="group relative hidden sm:block">
               <div className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-1 pr-1 sm:pr-3 transition-colors hover:bg-white/10">
                 <Avatar className="h-8 w-8">
-                  {session.user.image ? (
-                    <AvatarImage src={session.user.image} alt={session.user.name ?? ""} />
+                  {avatarSrc ? (
+                    <AvatarImage src={avatarSrc} alt={session.user.name ?? ""} />
                   ) : null}
                   <AvatarFallback>{initials ?? "U"}</AvatarFallback>
                 </Avatar>
@@ -286,9 +303,9 @@ export function Navbar() {
                   ) : session?.user ? (
                     <div className="flex items-center gap-3 rounded-2xl border border-brand/20 bg-brand/5 p-3">
                       <Avatar className="h-11 w-11 border border-white/10">
-                        {session.user.image ? (
+                        {avatarSrc ? (
                           <AvatarImage
-                            src={session.user.image}
+                            src={avatarSrc}
                             alt={session.user.name ?? ""}
                           />
                         ) : null}
