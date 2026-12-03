@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Clapperboard, Film } from "lucide-react";
 
 import { tmdb } from "@/lib/tmdb";
 import { backdropImage, posterImage } from "@/lib/movie-utils";
 import { MovieGrid } from "@/components/movie/MovieGrid";
+import { CdnImage } from "@/components/ui/CdnImage";
 import { LoadError } from "@/components/ui/StateMessages";
 
 interface RouteParams {
@@ -45,12 +45,13 @@ export default async function CollectionPage({ params }: RouteParams) {
       <div className="relative">
         <div className="relative h-[46vh] min-h-[280px] w-full overflow-hidden">
           {backdrop ? (
-            <Image
+            <CdnImage
               src={backdrop}
               alt={collection.name}
               fill
-              priority
+              preload
               sizes="100vw"
+              srcSetWidths={[780, 1280]}
               className="object-cover object-center"
             />
           ) : (
@@ -63,11 +64,12 @@ export default async function CollectionPage({ params }: RouteParams) {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-end gap-5 pb-10">
               {poster && (
-                <Image
+                <CdnImage
                   src={poster}
                   alt={collection.name}
                   width={160}
                   height={240}
+                  srcSetWidths={[342, 500]}
                   className="hidden w-40 rounded-2xl border border-line shadow-2xl shadow-black/50 sm:block"
                 />
               )}

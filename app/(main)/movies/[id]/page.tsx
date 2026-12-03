@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -33,6 +32,7 @@ import { recordRecentlyViewed } from "@/lib/recently-viewed";
 import { MovieInteractions } from "@/components/movie/MovieInteractions";
 import { CommentSection } from "@/components/movie/CommentSection";
 import { CastCarousel } from "@/components/movie/CastCarousel";
+import { CdnImage } from "@/components/ui/CdnImage";
 import { RatingBadge } from "@/components/ui/RatingBadge";
 import { MovieRow } from "@/components/movie/MovieRow";
 import { WhereToWatch } from "@/components/movie/WhereToWatch";
@@ -135,12 +135,13 @@ export default async function MoviePage({ params }: RouteParams) {
       <div className="relative">
         <div className="relative h-[60vh] min-h-[300px] w-full overflow-hidden">
           {backdrop ? (
-            <Image
+            <CdnImage
               src={backdrop}
               alt={movie.title}
               fill
-              priority
+              preload
               sizes="(min-width: 1920px) 1920px, 100vw"
+              srcSetWidths={[780, 1280]}
               className="object-cover object-center"
             />
           ) : (
@@ -196,11 +197,12 @@ export default async function MoviePage({ params }: RouteParams) {
           <div className="lg:sticky lg:top-24 lg:self-start">
             <div className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl shadow-black/50">
               {poster ? (
-                <Image
+                <CdnImage
                   src={poster}
                   alt={`${movie.title} poster`}
                   width={780}
                   height={1170}
+                  srcSetWidths={[342, 500, 780]}
                   className="w-full object-cover"
                 />
               ) : (
@@ -286,11 +288,12 @@ export default async function MoviePage({ params }: RouteParams) {
               >
                 <div className="relative h-16 w-16 overflow-hidden rounded-full border border-white/10">
                   {director.profile_path ? (
-                    <Image
+                    <CdnImage
                       src={`https://image.tmdb.org/t/p/w185${director.profile_path}`}
                       alt={director.name}
                       fill
                       sizes="64px"
+                      srcSetWidths={[185]}
                       className="object-cover"
                     />
                   ) : (
@@ -319,11 +322,12 @@ export default async function MoviePage({ params }: RouteParams) {
                 >
                   <div className="relative h-28 w-20 shrink-0 overflow-hidden">
                     {collection.poster_path ? (
-                      <Image
+                      <CdnImage
                         src={`https://image.tmdb.org/t/p/w185${collection.poster_path}`}
                         alt={collection.name}
                         fill
                         sizes="80px"
+                        srcSetWidths={[185]}
                         className="object-cover"
                       />
                     ) : (
@@ -427,7 +431,7 @@ export default async function MoviePage({ params }: RouteParams) {
                       className="flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5"
                     >
                       {company.logo_path ? (
-                        <Image
+                        <CdnImage
                           src={`https://image.tmdb.org/t/p/w92${company.logo_path}`}
                           alt={company.name}
                           width={24}

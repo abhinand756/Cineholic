@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { User } from "lucide-react";
 
 import { profileImage } from "@/lib/movie-utils";
 import type { PersonSearchResult } from "@/types";
+import { CdnImage } from "@/components/ui/CdnImage";
 
 export function PersonCard({ person }: { person: PersonSearchResult }) {
   const photo = profileImage(person.profile_path);
@@ -21,11 +21,12 @@ export function PersonCard({ person }: { person: PersonSearchResult }) {
       <Link href={`/person/${person.id}`} className="group block">
         <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-line/60 bg-surface-2">
           {photo ? (
-            <Image
+            <CdnImage
               src={photo}
               alt={person.name}
               fill
               sizes="(max-width: 640px) 50vw, 200px"
+              srcSetWidths={[185, 342]}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (

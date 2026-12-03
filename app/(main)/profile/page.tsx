@@ -24,7 +24,7 @@ import { getRecentlyViewed } from "@/lib/recently-viewed";
 import { Avatar, AvatarFallback, AvatarImage, getInitials } from "@/components/ui/Avatar";
 import { MovieCard } from "@/components/movie/MovieCard";
 import { EditProfileModal } from "@/components/profile/EditProfileModal";
-import Image from "next/image";
+import { CdnImage } from "@/components/ui/CdnImage";
 
 const RECENTLY_VIEWED_LIMIT = 8;
 
@@ -309,7 +309,7 @@ export default async function ProfilePage() {
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-surface-2">
                       {movie?.poster_path && (
-                        <Image
+                        <CdnImage
                           src={`https://image.tmdb.org/t/p/w92${movie.poster_path}`}
                           alt={movie.title}
                           fill

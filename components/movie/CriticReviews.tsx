@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Star } from "lucide-react";
 import type { Review } from "@/types";
 import {
@@ -6,6 +5,7 @@ import {
   AvatarFallback,
   getInitials,
 } from "@/components/ui/Avatar";
+import { CdnImage } from "@/components/ui/CdnImage";
 
 function reviewAvatarPath(avatarPath: string | null): string | null {
   if (!avatarPath) return null;
@@ -37,7 +37,7 @@ export function CriticReviews({ reviews }: { reviews: Review[] }) {
             >
               <div className="flex items-center gap-3">
                 {avatar ? (
-                  <Image
+                  <CdnImage
                     src={avatar}
                     alt={authorName}
                     width={40}

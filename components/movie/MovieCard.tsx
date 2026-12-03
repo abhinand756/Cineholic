@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 
 import { posterImage } from "@/lib/movie-utils";
 import type { Movie } from "@/types";
 import { RatingBadge } from "@/components/ui/RatingBadge";
+import { CdnImage } from "@/components/ui/CdnImage";
 
 interface MovieCardProps {
   movie: Movie;
@@ -30,11 +30,12 @@ export function MovieCard({ movie, index = 0, className }: MovieCardProps) {
         <div className="relative overflow-hidden rounded-2xl border border-line/50 bg-surface transition-all duration-300 group-hover:border-white/15 group-hover:shadow-2xl group-hover:shadow-black/60 group-hover:-translate-y-1">
           <div className="relative aspect-[2/3] w-full overflow-hidden">
             {poster ? (
-              <Image
+              <CdnImage
                 src={poster}
                 alt={movie.title}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+                srcSetWidths={[185, 342, 500]}
                 className="object-cover transition-transform duration-500 group-hover:scale-110"
               />
             ) : (

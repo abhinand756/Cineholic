@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { Tv, MonitorPlay, ShoppingBag, DollarSign } from "lucide-react";
 import type { WatchProvidersResult } from "@/types";
 import { pickWatchProviderCountry } from "@/lib/movie-utils";
+import { CdnImage } from "@/components/ui/CdnImage";
 
 const providerIcons: Record<string, React.ReactNode> = {
   flatrate: <MonitorPlay className="h-4 w-4" />,
@@ -60,7 +60,7 @@ export function WhereToWatch({ data }: { data?: WatchProvidersResult }) {
                     title={p.provider_name}
                   >
                     {p.logo_path ? (
-                      <Image
+                      <CdnImage
                         src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
                         alt={p.provider_name}
                         width={28}

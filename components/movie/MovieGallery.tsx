@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ImageItem } from "@/types";
+import { CdnImage } from "@/components/ui/CdnImage";
 
 export function MovieGallery({ backdrops }: { backdrops: ImageItem[] }) {
   const items = backdrops.slice(0, 12);
@@ -29,11 +29,12 @@ export function MovieGallery({ backdrops }: { backdrops: ImageItem[] }) {
             onClick={() => setActive(i)}
             className="group relative aspect-video overflow-hidden rounded-xl border border-line bg-surface-2"
           >
-            <Image
+            <CdnImage
               src={`https://image.tmdb.org/t/p/w780${img.file_path}`}
               alt={`Backdrop ${i + 1}`}
               fill
               sizes="(max-width: 640px) 50vw, 25vw"
+              srcSetWidths={[780, 1280]}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
             <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all group-hover:bg-black/40 group-hover:opacity-100">
@@ -89,11 +90,12 @@ export function MovieGallery({ backdrops }: { backdrops: ImageItem[] }) {
               className="relative aspect-video w-full max-w-5xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <Image
+              <CdnImage
                 src={`https://image.tmdb.org/t/p/w1280${items[active].file_path}`}
                 alt={`Backdrop ${active + 1}`}
                 fill
                 sizes="90vw"
+                srcSetWidths={[780, 1280]}
                 className="rounded-2xl object-cover"
               />
             </motion.div>

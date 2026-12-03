@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play, Star, Clock } from "lucide-react";
 
 import { backdropImage, formatRuntime } from "@/lib/movie-utils";
 import type { Movie, MovieDetails } from "@/types";
+import { CdnImage } from "@/components/ui/CdnImage";
 
 const AUTOPLAY_DELAY = 5000;
 
@@ -64,12 +64,13 @@ export function HeroBanner({
             className={`absolute inset-0 ${i === current ? "pointer-events-auto" : "pointer-events-none"}`}
           >
             {movie.backdrop_path ? (
-              <Image
+              <CdnImage
                 src={backdropImage(movie.backdrop_path, "w1280") ?? ""}
                 alt={movie.title}
                 fill
-                priority={i === 0}
+                preload={i === 0}
                 sizes="(min-width: 1920px) 1920px, 100vw"
+                srcSetWidths={[780, 1280]}
                 className="object-cover object-center"
               />
             ) : (

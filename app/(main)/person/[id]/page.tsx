@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cake, Calendar, Clapperboard, Globe, MapPin, Star, User } from "lucide-react";
 
 import { tmdb } from "@/lib/tmdb";
 import { profileImage } from "@/lib/movie-utils";
+import { CdnImage } from "@/components/ui/CdnImage";
 import type { Movie } from "@/types";
 import { MovieGrid } from "@/components/movie/MovieGrid";
 import { LoadError } from "@/components/ui/StateMessages";
@@ -100,11 +100,12 @@ export default async function PersonPage({ params }: RouteParams) {
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className="relative aspect-[2/3] w-full max-w-[300px] overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl shadow-black/50">
             {photo ? (
-              <Image
+              <CdnImage
                 src={photo}
                 alt={person.name}
                 fill
                 sizes="300px"
+                srcSetWidths={[185, 342, 500]}
                 className="object-cover"
               />
             ) : (

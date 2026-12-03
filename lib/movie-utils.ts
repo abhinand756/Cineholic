@@ -6,6 +6,38 @@ import type {
 
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
 
+const DIRECT_IMAGE_HOSTS = new Set([
+  "image.tmdb.org",
+  "secure.gravatar.com",
+  "gravatar.com",
+]);
+
+export function isDirectImageUrl(src: string): boolean {
+  try {
+    const url = new URL(src);
+    return url.protocol === "https:" && DIRECT_IMAGE_HOSTS.has(url.hostname);
+  } catch {
+    return src.startsWith("/") && !src.startsWith("//");
+  }
+}
+
+export function tmdbSrcSet(
+  src: string,
+  widths: number[]
+): string | undefined {
+  if (!src.startsWith(`${IMAGE_BASE_URL}/`)) return undefined;
+
+  return widths
+    .map((width) => {
+      const sized = src.replace(
+        /\/t\/p\/(?:w\d+|original)\//,
+        `/t/p/w${width}/`
+      );
+      return `${sized} ${width}w`;
+    })
+    .join(", ");
+}
+
 /**
  * Build a TMDB image URL from a relative path.
  * Returns null when no path is present so callers can render a fallback.

@@ -1,13 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { profileImage } from "@/lib/movie-utils";
 import type { CastMember } from "@/types";
+import { CdnImage } from "@/components/ui/CdnImage";
 
 export function CastCarousel({ cast }: { cast: CastMember[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -51,11 +51,12 @@ export function CastCarousel({ cast }: { cast: CastMember[] }) {
               >
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-line/60 bg-surface-2">
                   {photo ? (
-                    <Image
+                    <CdnImage
                       src={photo}
                       alt={member.name}
                       fill
                       sizes="120px"
+                      srcSetWidths={[185]}
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (

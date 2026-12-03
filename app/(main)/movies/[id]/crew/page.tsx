@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, User } from "lucide-react";
 
 import { getMovie } from "@/lib/tmdb";
 import { profileImage } from "@/lib/movie-utils";
+import { CdnImage } from "@/components/ui/CdnImage";
 import { LoadError } from "@/components/ui/StateMessages";
 
 interface RouteParams {
@@ -76,11 +76,12 @@ export default async function CrewPage({ params }: RouteParams) {
               >
                 <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
                   {member.profile_path ? (
-                    <Image
+                    <CdnImage
                       src={profileImage(member.profile_path, "w185")!}
                       alt={member.name}
                       fill
                       sizes="64px"
+                      srcSetWidths={[185]}
                       className="object-cover"
                     />
                   ) : (
@@ -126,11 +127,12 @@ export default async function CrewPage({ params }: RouteParams) {
               >
                 <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
                   {member.profile_path ? (
-                    <Image
+                    <CdnImage
                       src={profileImage(member.profile_path, "w185")!}
                       alt={member.name}
                       fill
                       sizes="44px"
+                      srcSetWidths={[185]}
                       className="object-cover"
                     />
                   ) : (
