@@ -4,7 +4,7 @@ import { CATEGORY_CONFIG, type Category, type MovieResponse } from "@/types";
 import { CategoryTabs, Pagination } from "@/components/movie/CategoryTabs";
 import { MovieGrid } from "@/components/movie/MovieGrid";
 import { EmptyResult } from "@/components/ui/StateMessages";
-import { labelForLanguages, mergeMovieLists } from "@/lib/cinema";
+import { labelForLanguages } from "@/lib/cinema";
 
 export const revalidate = 3600;
 
@@ -54,26 +54,15 @@ export default async function MoviesPage({
   let data: MovieResponse;
   let languageLabel: string | null = null;
   if (languages.length > 0) {
-    const responses = await Promise.all(
-      languages.map((language) =>
-        safeFetch(
-          () =>
-            tmdb.discoverMovies({
-              with_original_language: language,
-              sort_by: "popularity.desc",
-              page,
-            }),
-          EMPTY
-        )
-      )
+    data = await safeFetch(
+      () =>
+        tmdb.discoverMovies({
+          with_original_language: languages.join("|"),
+          sort_by: "popularity.desc",
+          page,
+        }),
+      EMPTY
     );
-    const results = mergeMovieLists(responses.map((r) => r.results));
-    data = {
-      page,
-      results: results.slice(0, 20),
-      total_pages: Math.max(...responses.map((r) => r.total_pages)),
-      total_results: Math.max(...responses.map((r) => r.total_results)),
-    };
     languageLabel = labelForLanguages(languages);
   } else {
     data = await safeFetch(() => tmdb.byCategory(category, page), EMPTY);

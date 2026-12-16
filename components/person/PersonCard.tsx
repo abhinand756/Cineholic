@@ -18,7 +18,7 @@ export function PersonCard({ person }: { person: PersonSearchResult }) {
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.35 }}
     >
-      <Link href={`/person/${person.id}`} className="group block">
+      <Link href={`/person/${person.id}`} prefetch={false} className="group block">
         <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-line/60 bg-surface-2">
           {photo ? (
             <CdnImage
@@ -26,7 +26,6 @@ export function PersonCard({ person }: { person: PersonSearchResult }) {
               alt={person.name}
               fill
               sizes="(max-width: 640px) 50vw, 200px"
-              srcSetWidths={[185, 342]}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (

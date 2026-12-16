@@ -7,7 +7,7 @@ import {
 
 export function PersonSkeleton() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-hidden>
+    <div className="mx-auto max-w-9xl px-4 py-10 sm:px-6 lg:px-8" aria-hidden>
       <div className="grid gap-10 lg:grid-cols-[300px_1fr]">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <Shimmer className="aspect-[2/3] w-full max-w-[300px] rounded-3xl" />

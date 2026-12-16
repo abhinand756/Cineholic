@@ -28,7 +28,7 @@ export default async function WatchlistPage() {
     await Promise.all(
       items.map(async (item) => {
         try {
-          const movie = await tmdb.movieDetails(item.movieId);
+          const movie = await tmdb.movieSummary(item.movieId);
           return {
             id: movie.id,
             title: movie.title,

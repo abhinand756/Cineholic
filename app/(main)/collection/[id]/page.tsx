@@ -2,11 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Clapperboard, Film } from "lucide-react";
 
-import { tmdb } from "@/lib/tmdb";
+import { getCollection } from "@/lib/tmdb";
 import { backdropImage, posterImage } from "@/lib/movie-utils";
 import { MovieGrid } from "@/components/movie/MovieGrid";
 import { CdnImage } from "@/components/ui/CdnImage";
 import { LoadError } from "@/components/ui/StateMessages";
+
+export const revalidate = 21600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -15,7 +21,7 @@ interface RouteParams {
 export async function generateMetadata({ params }: RouteParams): Promise<Metadata> {
   const { id } = await params;
   try {
-    const collection = await tmdb.collectionDetails(Number(id));
+    const collection = await getCollection(Number(id));
     return {
       title: collection.name,
       description: collection.overview?.slice(0, 160) ?? `${collection.name} collection.`,
@@ -32,7 +38,7 @@ export default async function CollectionPage({ params }: RouteParams) {
 
   let collection;
   try {
-    collection = await tmdb.collectionDetails(collectionId);
+    collection = await getCollection(collectionId);
   } catch {
     return <LoadError message="Couldn't load this collection." backHref="/movies" />;
   }

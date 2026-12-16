@@ -37,7 +37,7 @@ export function Footer() {
                 { href: "/movies?category=upcoming", label: "Upcoming" },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-zinc-400 transition-colors hover:text-white">
+                  <Link href={l.href} prefetch={false} className="text-zinc-400 transition-colors hover:text-white">
                     {l.label}
                   </Link>
                 </li>
@@ -57,7 +57,7 @@ export function Footer() {
                 { href: "/register", label: "Sign up" },
               ].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-zinc-400 transition-colors hover:text-white">
+                  <Link href={l.href} prefetch={false} className="text-zinc-400 transition-colors hover:text-white">
                     {l.label}
                   </Link>
                 </li>

@@ -1,6 +1,6 @@
 import { Tv, MonitorPlay, ShoppingBag, DollarSign } from "lucide-react";
 import type { WatchProvidersResult } from "@/types";
-import { pickWatchProviderCountry } from "@/lib/movie-utils";
+import { logoImage, pickWatchProviderCountry } from "@/lib/movie-utils";
 import { CdnImage } from "@/components/ui/CdnImage";
 
 const providerIcons: Record<string, React.ReactNode> = {
@@ -61,7 +61,7 @@ export function WhereToWatch({ data }: { data?: WatchProvidersResult }) {
                   >
                     {p.logo_path ? (
                       <CdnImage
-                        src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
+                        src={logoImage(p.logo_path, "w92")}
                         alt={p.provider_name}
                         width={28}
                         height={28}

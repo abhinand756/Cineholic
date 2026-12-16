@@ -3,12 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cake, Calendar, Clapperboard, Globe, MapPin, Star, User } from "lucide-react";
 
-import { tmdb } from "@/lib/tmdb";
+import { getPerson, getPersonCredits } from "@/lib/tmdb";
 import { profileImage } from "@/lib/movie-utils";
 import { CdnImage } from "@/components/ui/CdnImage";
 import type { Movie } from "@/types";
 import { MovieGrid } from "@/components/movie/MovieGrid";
 import { LoadError } from "@/components/ui/StateMessages";
+
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [];
+}
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -20,7 +26,7 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
   if (!personId) return { title: "Actor" };
 
   try {
-    const person = await tmdb.person(personId);
+    const person = await getPerson(personId);
     return {
       title: person.name,
       description:
@@ -51,8 +57,8 @@ export default async function PersonPage({ params }: RouteParams) {
   let credits;
   try {
     [person, credits] = await Promise.all([
-      tmdb.person(personId),
-      tmdb.personMovieCredits(personId),
+      getPerson(personId),
+      getPersonCredits(personId),
     ]);
   } catch {
     return <LoadError message="We couldn't load this actor's page right now." />;
@@ -91,7 +97,7 @@ export default async function PersonPage({ params }: RouteParams) {
     .filter((c, i, arr) => arr.findIndex((x) => x.id === c.id) === i)
     .slice(0, 120);
 
-  const photo = profileImage(person.profile_path, "w500");
+  const photo = profileImage(person.profile_path, "h632");
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -105,7 +111,6 @@ export default async function PersonPage({ params }: RouteParams) {
                 alt={person.name}
                 fill
                 sizes="300px"
-                srcSetWidths={[185, 342, 500]}
                 className="object-cover"
               />
             ) : (
@@ -243,6 +248,7 @@ export default async function PersonPage({ params }: RouteParams) {
               <Link
                 key={`${credit.id}-${i}`}
                 href={`/movies/${credit.id}`}
+                prefetch={false}
                 className="flex items-center gap-4 border-b border-line/60 bg-surface px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-2"
               >
                 <span className="w-14 shrink-0 text-sm font-semibold text-zinc-500">

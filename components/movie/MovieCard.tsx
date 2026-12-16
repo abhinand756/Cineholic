@@ -16,7 +16,7 @@ interface MovieCardProps {
 }
 
 export function MovieCard({ movie, index = 0, className }: MovieCardProps) {
-  const poster = posterImage(movie.poster_path);
+  const poster = posterImage(movie.poster_path, "w342");
   const year = movie.release_date?.slice(0, 4) || "—";
 
   return (
@@ -26,7 +26,7 @@ export function MovieCard({ movie, index = 0, className }: MovieCardProps) {
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.6) }}
       className={className}
     >
-      <Link href={`/movies/${movie.id}`} className="group block">
+      <Link href={`/movies/${movie.id}`} prefetch={false} className="group block">
         <div className="relative overflow-hidden rounded-2xl border border-line/50 bg-surface transition-all duration-300 group-hover:border-white/15 group-hover:shadow-2xl group-hover:shadow-black/60 group-hover:-translate-y-1">
           <div className="relative aspect-[2/3] w-full overflow-hidden">
             {poster ? (

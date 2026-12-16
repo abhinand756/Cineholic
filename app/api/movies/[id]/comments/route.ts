@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import connectToDatabase from "@/lib/mongodb";
 import Comment from "@/models/Comment";
@@ -86,6 +87,8 @@ export async function POST(req: Request, { params }: RouteContext) {
       upvoteCount: 0,
       createdAt: (doc.createdAt as Date).toISOString(),
     };
+
+    revalidatePath(`/movies/${movieId}`);
 
     return NextResponse.json({ comment }, { status: 201 });
   } catch (error) {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, Check, ChevronDown, Heart, Star } from "lucide-react";
@@ -9,6 +8,7 @@ import { Bookmark, Check, ChevronDown, Heart, Star } from "lucide-react";
 import type { MovieStats } from "@/lib/movie-interactions";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { useMovieUserState } from "@/components/movie/MovieUserStateProvider";
 
 const RATING_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -20,16 +20,30 @@ export function MovieInteractions({
   initialStats: MovieStats;
 }) {
   const { data: session, status } = useSession();
-  const router = useRouter();
+  const { stats: userStats } = useMovieUserState();
 
-  const [liked, setLiked] = useState(initialStats.userLiked);
-  const [likeCount, setLikeCount] = useState(initialStats.likeCount);
-  const [watchlisted, setWatchlisted] = useState(initialStats.watchlisted);
-  const [userRating, setUserRating] = useState(initialStats.userRating);
+  const [overrides, setOverrides] = useState<{
+    liked?: boolean;
+    likeCount?: number;
+    watchlisted?: boolean;
+    userRating?: number | null;
+  }>({});
   const [ratingOpen, setRatingOpen] = useState(false);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [busy, setBusy] = useState<"like" | "watchlist" | "rating" | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const liked = overrides.liked ?? userStats?.userLiked ?? initialStats.userLiked;
+  const likeCount =
+    overrides.likeCount ?? userStats?.likeCount ?? initialStats.likeCount;
+  const watchlisted =
+    overrides.watchlisted ?? userStats?.watchlisted ?? initialStats.watchlisted;
+  const userRating =
+    overrides.userRating !== undefined
+      ? overrides.userRating
+      : userStats
+        ? userStats.userRating
+        : initialStats.userRating;
 
   useEffect(() => {
     return () => {
@@ -67,7 +81,6 @@ export function MovieInteractions({
         body: opts.body ? JSON.stringify(opts.body) : undefined,
       });
       if (res.ok) {
-        router.refresh();
         return await res.json();
       }
       return null;
@@ -78,35 +91,48 @@ export function MovieInteractions({
 
   const toggleLike = async () => {
     if (status !== "authenticated" || !session?.user) return requireLogin();
-    const next = !liked;
-    setLiked(next);
-    setLikeCount((c) => c + (next ? 1 : -1));
+    const prevLiked = liked;
+    const prevCount = likeCount;
+    const next = !prevLiked;
+    setOverrides((o) => ({
+      ...o,
+      liked: next,
+      likeCount: prevCount + (next ? 1 : -1),
+    }));
     const res = await apply(
       `/api/movies/${movieId}/like`,
       { method: "POST", body: { liked: next } },
       "like"
     );
     if (!res) {
-      setLiked(!next);
-      setLikeCount((c) => c + (next ? -1 : 1));
+      setOverrides((o) => ({
+        ...o,
+        liked: prevLiked,
+        likeCount: prevCount,
+      }));
     }
   };
 
   const toggleWatchlist = async () => {
     if (status !== "authenticated" || !session?.user) return requireLogin();
-    const next = !watchlisted;
-    setWatchlisted(next);
-    await apply(
+    const prev = watchlisted;
+    const next = !prev;
+    setOverrides((o) => ({ ...o, watchlisted: next }));
+    const res = await apply(
       `/api/watchlist`,
       { method: next ? "POST" : "DELETE", body: { movieId } },
       "watchlist"
     );
+    if (!res) {
+      setOverrides((o) => ({ ...o, watchlisted: prev }));
+    }
   };
 
   const setRating = async (value: number) => {
     if (status !== "authenticated" || !session?.user) return requireLogin();
-    const current = userRating === value ? null : value;
-    setUserRating(current);
+    const prevRating = userRating;
+    const current = prevRating === value ? null : value;
+    setOverrides((o) => ({ ...o, userRating: current }));
     setRatingOpen(false);
     setHoverRating(null);
     const res = await apply(
@@ -114,7 +140,9 @@ export function MovieInteractions({
       { method: "POST", body: { value: current } },
       "rating"
     );
-    if (!res) setUserRating(userRating);
+    if (!res) {
+      setOverrides((o) => ({ ...o, userRating: prevRating }));
+    }
   };
 
   return (

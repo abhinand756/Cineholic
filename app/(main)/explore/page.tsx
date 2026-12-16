@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
 
-import { tmdb } from "@/lib/tmdb";
+import { getGenres, tmdb } from "@/lib/tmdb";
 import { MovieGrid } from "@/components/movie/MovieGrid";
 import { Pagination } from "@/components/movie/CategoryTabs";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
@@ -35,7 +35,7 @@ export default async function ExplorePage({
   const minRating = sp.min_rating ? Number(sp.min_rating) : undefined;
   const sort = sp.sort || "popularity.desc";
 
-  const genresRes = await tmdb.genres();
+  const genresRes = await getGenres();
 
   let data;
   try {

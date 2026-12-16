@@ -6,12 +6,7 @@ import {
   getInitials,
 } from "@/components/ui/Avatar";
 import { CdnImage } from "@/components/ui/CdnImage";
-
-function reviewAvatarPath(avatarPath: string | null): string | null {
-  if (!avatarPath) return null;
-  if (avatarPath.startsWith("/")) return `https://image.tmdb.org/t/p/w185${avatarPath}`;
-  return avatarPath;
-}
+import { reviewAvatarImage } from "@/lib/movie-utils";
 
 export function CriticReviews({ reviews }: { reviews: Review[] }) {
   if (!reviews || reviews.length === 0) return null;
@@ -27,7 +22,7 @@ export function CriticReviews({ reviews }: { reviews: Review[] }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {reviews.slice(0, 4).map((review) => {
-          const avatar = reviewAvatarPath(review.author_details.avatar_path);
+          const avatar = reviewAvatarImage(review.author_details.avatar_path);
           const authorName =
             review.author_details.name || review.author_details.username || review.author;
           return (

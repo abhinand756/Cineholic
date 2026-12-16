@@ -47,6 +47,7 @@ export function CastCarousel({ cast }: { cast: CastMember[] }) {
             >
               <Link
                 href={`/person/${member.id}`}
+                prefetch={false}
                 className="group block"
               >
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-line/60 bg-surface-2">
@@ -56,7 +57,6 @@ export function CastCarousel({ cast }: { cast: CastMember[] }) {
                       alt={member.name}
                       fill
                       sizes="120px"
-                      srcSetWidths={[185]}
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (

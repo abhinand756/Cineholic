@@ -37,6 +37,7 @@ export function MovieRow({ title, subtitle, movies, viewAllHref }: MovieRowProps
         {viewAllHref && (
           <Link
             href={viewAllHref}
+            prefetch={false}
             className="shrink-0 text-sm font-medium text-zinc-400 transition-colors hover:text-brand"
           >
             View all

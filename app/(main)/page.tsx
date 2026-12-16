@@ -1,18 +1,15 @@
 import { Suspense } from "react";
 import { Film } from "lucide-react";
 
-import { tmdb } from "@/lib/tmdb";
-import type { MovieResponse } from "@/types";
+import { getGenres, tmdb } from "@/lib/tmdb";
+import type { Genre, MovieResponse } from "@/types";
 import { HeroBanner } from "@/components/home/HeroBanner";
+import { RecommendedForYou } from "@/components/home/RecommendedForYou";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { GenreChips } from "@/components/movie/GenreChips";
 import { MovieRow } from "@/components/movie/MovieRow";
 import { MovieRowSkeleton } from "@/components/movie/MovieRowSkeleton";
-import { auth } from "@/lib/auth";
-import connectToDatabase from "@/lib/mongodb";
-import Rating from "@/models/Rating";
-import WatchlistItem from "@/models/WatchlistItem";
-import { CINEMA_GROUPS, mergeMovieLists } from "@/lib/cinema";
+import { CINEMA_GROUPS } from "@/lib/cinema";
 import { WorldCinema } from "@/components/movie/WorldCinema";
 
 export const revalidate = 3600;
@@ -40,7 +37,7 @@ export default async function HomePage() {
       safeFetch(() => tmdb.byCategory("top_rated"), EMPTY_MOVIES),
       safeFetch(() => tmdb.byCategory("now_playing"), EMPTY_MOVIES),
       safeFetch(() => tmdb.byCategory("upcoming"), EMPTY_MOVIES),
-      safeFetch(() => tmdb.genres(), { genres: [] }),
+      safeFetch(() => getGenres(), { genres: [] }),
     ]);
 
   const heroMovies = trending.results.slice(0, 7).filter((m) => m.backdrop_path);
@@ -119,9 +116,7 @@ export default async function HomePage() {
           </Suspense>
         )}
 
-        <Suspense fallback={<MovieRowSkeleton />}>
-          <RecommendedForYou />
-        </Suspense>
+        <RecommendedForYou />
 
         <Suspense fallback={<MovieRowSkeleton />}>
           <WorldCinemaSection />
@@ -139,7 +134,7 @@ export default async function HomePage() {
         )}
 
         <Suspense fallback={<MovieRowSkeleton />}>
-          <GenreSpotlight />
+          <GenreSpotlight genres={genreList.genres} />
         </Suspense>
       </div>
     </div>
@@ -149,23 +144,20 @@ export default async function HomePage() {
 async function WorldCinemaSection() {
   const groups = await Promise.all(
     CINEMA_GROUPS.map(async (group) => {
-      const results = await Promise.all(
-        group.languages.map(async (language) => {
-          try {
-            const data = await tmdb.discoverMovies({
-              with_original_language: language,
-              sort_by: "popularity.desc",
-              page: 1,
-            });
-            return data.results;
-          } catch {
-            return [];
-          }
-        })
-      );
+      let movies: MovieResponse["results"] = [];
+      try {
+        const data = await tmdb.discoverMovies({
+          with_original_language: group.languages.join("|"),
+          sort_by: "popularity.desc",
+          page: 1,
+        });
+        movies = data.results.slice(0, 20);
+      } catch {
+        movies = [];
+      }
       return {
         ...group,
-        movies: mergeMovieLists(results).slice(0, 20),
+        movies,
         viewAllHref: `/movies?language=${group.languages.join(",")}`,
       };
     })
@@ -173,16 +165,9 @@ async function WorldCinemaSection() {
   return <WorldCinema groups={groups} />;
 }
 
-async function GenreSpotlight() {
-  let genres: { id: number; name: string }[] = [];
-  try {
-    const result = await tmdb.genres();
-    genres = result.genres;
-  } catch {
-    return null;
-  }
-
-  const spotlightGenres = genres.filter((g) => [28, 18, 35, 16, 53, 878].includes(g.id));
+async function GenreSpotlight({ genres }: { genres: Genre[] }) {
+  const list = genres.length > 0 ? genres : (await safeFetch(() => getGenres(), { genres: [] })).genres;
+  const spotlightGenres = list.filter((g) => [28, 18, 35, 16, 53, 878].includes(g.id));
 
   const rows = await Promise.all(
     spotlightGenres.map(async (genre) => {
@@ -210,57 +195,5 @@ async function GenreSpotlight() {
         />
       ))}
     </div>
-  );
-}
-
-async function RecommendedForYou() {
-  const session = await auth();
-  const userId = session?.user?.id ?? null;
-  if (!userId) return null;
-
-  await connectToDatabase();
-
-  const [ratings, watchlist] = await Promise.all([
-    Rating.find({ userId }).sort({ createdAt: -1 }).limit(6).lean(),
-    WatchlistItem.find({ userId }).sort({ createdAt: -1 }).limit(6).lean(),
-  ]);
-
-  const ids = [
-    ...new Set([...ratings.map((r) => r.movieId), ...watchlist.map((w) => w.movieId)]),
-  ].slice(0, 10);
-
-  if (ids.length === 0) return null;
-
-  const genreCount = new Map<number, number>();
-  const details = await Promise.all(
-    ids.map((id) =>
-      tmdb
-        .movieDetails(id)
-        .then((m) => m.genres)
-        .catch(() => [])
-    )
-  );
-  details.forEach((genres) => genres.forEach((g) => genreCount.set(g.id, (genreCount.get(g.id) ?? 0) + 1)));
-
-  if (genreCount.size === 0) return null;
-
-  const topGenre = [...genreCount.entries()].sort((a, b) => b[1] - a[1])[0][0];
-
-  let data;
-  try {
-    data = await tmdb.discoverMovies({ with_genres: topGenre });
-  } catch {
-    return null;
-  }
-
-  if (data.results.length === 0) return null;
-
-  return (
-    <MovieRow
-      title="✨ Recommended for you"
-      movies={data.results.slice(0, 20)}
-      viewAllHref={`/explore?genre=${topGenre}`}
-      subtitle="Picks based on your ratings & watchlist"
-    />
   );
 }

@@ -21,15 +21,16 @@ import {
   formatVotes,
   getCertification,
   getDirector,
+  logoImage,
   posterImage,
+  profileImage,
 } from "@/lib/movie-utils";
-import { auth } from "@/lib/auth";
 import { getMovieStats } from "@/lib/movie-interactions";
 import connectToDatabase from "@/lib/mongodb";
 import Comment from "@/models/Comment";
-import { recordRecentlyViewed } from "@/lib/recently-viewed";
 
 import { MovieInteractions } from "@/components/movie/MovieInteractions";
+import { MovieUserStateProvider } from "@/components/movie/MovieUserStateProvider";
 import { CommentSection } from "@/components/movie/CommentSection";
 import { CastCarousel } from "@/components/movie/CastCarousel";
 import { CdnImage } from "@/components/ui/CdnImage";
@@ -40,6 +41,12 @@ import { MovieGallery } from "@/components/movie/MovieGallery";
 import { ShareButton } from "@/components/movie/ShareButton";
 import { CriticReviews } from "@/components/movie/CriticReviews";
 import { TrailerModal } from "@/components/movie/TrailerModal";
+
+export const revalidate = 21600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -86,15 +93,8 @@ export default async function MoviePage({ params }: RouteParams) {
     notFound();
   }
 
-  const session = await auth();
-  const userId = session?.user?.id ?? null;
-
-  if (userId) {
-    recordRecentlyViewed(userId, movieId).catch(() => undefined);
-  }
-
   const [stats, comments] = await Promise.all([
-    getMovieStats(movieId, userId),
+    getMovieStats(movieId),
     (async () => {
       await connectToDatabase();
       const docs = await Comment.find({ movieId }).sort({ createdAt: -1 }).limit(50).lean();
@@ -106,20 +106,14 @@ export default async function MoviePage({ params }: RouteParams) {
         userImage: c.userImage ?? undefined,
         text: c.text,
         upvoteCount: c.upvotes?.length ?? 0,
-        upvotedByMe: userId
-          ? Boolean(
-            c.upvotes?.find(
-              (u: { userId: string }) => String(u.userId) === userId
-            )
-          )
-          : false,
+        upvotedByMe: false,
         createdAt: (c.createdAt as Date).toISOString(),
       }));
     })(),
   ]);
 
   const backdrop = backdropImage(movie.backdrop_path, "w1280");
-  const poster = posterImage(movie.poster_path, "w780");
+  const poster = posterImage(movie.poster_path, "w500");
   const director = getDirector(movie.credits);
   const trailer = movie.videos?.results.find(
     (v) => v.site === "YouTube" && v.type === "Trailer" && v.official
@@ -200,8 +194,9 @@ export default async function MoviePage({ params }: RouteParams) {
                 <CdnImage
                   src={poster}
                   alt={`${movie.title} poster`}
-                  width={780}
-                  height={1170}
+                  width={500}
+                  height={750}
+                  sizes="(max-width: 1024px) 90vw, 320px"
                   srcSetWidths={[342, 500, 780]}
                   className="w-full object-cover"
                 />
@@ -217,6 +212,7 @@ export default async function MoviePage({ params }: RouteParams) {
                 <Link
                   key={g.id}
                   href={`/genre/${g.id}`}
+                  prefetch={false}
                   className="rounded-full border border-line bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300 transition-colors hover:border-brand/50 hover:text-brand"
                 >
                   {g.name}
@@ -228,6 +224,7 @@ export default async function MoviePage({ params }: RouteParams) {
           </div>
 
           {/* Main column */}
+          <MovieUserStateProvider movieId={movieId}>
           <div className="min-w-0">
             {/* Meta */}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-zinc-400">
@@ -284,16 +281,16 @@ export default async function MoviePage({ params }: RouteParams) {
             {director && (
               <Link
                 href={`/person/${director.id}`}
+                prefetch={false}
                 className="group mt-8 flex items-center gap-4 rounded-2xl border border-line bg-surface px-5 py-4 transition-colors hover:border-brand/40"
               >
                 <div className="relative h-16 w-16 overflow-hidden rounded-full border border-white/10">
                   {director.profile_path ? (
                     <CdnImage
-                      src={`https://image.tmdb.org/t/p/w185${director.profile_path}`}
+                      src={profileImage(director.profile_path, "w185")}
                       alt={director.name}
                       fill
                       sizes="64px"
-                      srcSetWidths={[185]}
                       className="object-cover"
                     />
                   ) : (
@@ -318,16 +315,16 @@ export default async function MoviePage({ params }: RouteParams) {
               <section className="mt-8">
                 <Link
                   href={`/collection/${collection.id}`}
+                  prefetch={false}
                   className="group flex items-center gap-4 overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-brand/40"
                 >
                   <div className="relative h-28 w-20 shrink-0 overflow-hidden">
                     {collection.poster_path ? (
                       <CdnImage
-                        src={`https://image.tmdb.org/t/p/w185${collection.poster_path}`}
+                        src={posterImage(collection.poster_path, "w185")}
                         alt={collection.name}
                         fill
                         sizes="80px"
-                        srcSetWidths={[185]}
                         className="object-cover"
                       />
                     ) : (
@@ -404,6 +401,7 @@ export default async function MoviePage({ params }: RouteParams) {
                   </h2>
                   <Link
                     href={`/movies/${movieId}/crew`}
+                    prefetch={false}
                     className="flex items-center gap-0 text-sm font-medium text-brand hover:underline"
                   >
                     Full cast &amp; crew
@@ -432,7 +430,7 @@ export default async function MoviePage({ params }: RouteParams) {
                     >
                       {company.logo_path ? (
                         <CdnImage
-                          src={`https://image.tmdb.org/t/p/w92${company.logo_path}`}
+                          src={logoImage(company.logo_path, "w92")}
                           alt={company.name}
                           width={24}
                           height={24}
@@ -458,6 +456,7 @@ export default async function MoviePage({ params }: RouteParams) {
               />
             </section>
           </div>
+          </MovieUserStateProvider>
         </div>
 
         {/* Similar movies */}

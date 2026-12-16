@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import connectToDatabase from "@/lib/mongodb";
 import Comment from "@/models/Comment";
@@ -15,7 +16,7 @@ export async function POST(_req: Request, { params }: RouteContext) {
   }
 
   try {
-    const { commentId } = await params;
+    const { id, commentId } = await params;
 
     await connectToDatabase();
 
@@ -33,6 +34,7 @@ export async function POST(_req: Request, { params }: RouteContext) {
       comment.upvotes.push({ userId: session.user.id, createdAt: new Date() });
     }
     await comment.save();
+    revalidatePath(`/movies/${id}`);
 
     return NextResponse.json({
       upvoted: existingIndex < 0,

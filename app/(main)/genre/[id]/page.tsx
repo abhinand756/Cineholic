@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { tmdb } from "@/lib/tmdb";
+import { getGenres, tmdb } from "@/lib/tmdb";
 import type { Genre } from "@/types";
 import { MovieGrid } from "@/components/movie/MovieGrid";
 import { Pagination } from "@/components/movie/CategoryTabs";
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
   if (!genreId) return { title: "Genre" };
 
   try {
-    const { genres } = await tmdb.genres();
+    const { genres } = await getGenres();
     const genre = genres.find((g) => g.id === genreId);
     return {
       title: genre ? `${genre.name} Movies` : "Genre",
@@ -39,7 +39,7 @@ export default async function GenrePage({ params, searchParams }: RouteParams) {
   let data;
   try {
     const [genreList, movieData] = await Promise.all([
-      tmdb.genres(),
+      getGenres(),
       tmdb.moviesByGenre(genreId, page),
     ]);
     genres = genreList.genres;

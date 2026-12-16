@@ -21,13 +21,14 @@ TMDB URL construction remains centralized in `lib/movie-utils.ts`.
 
 | Use | TMDB size |
 | --- | --- |
-| Thumbnails and logos | w92 |
-| Cast and compact profiles | w185 |
-| Standard cards | w342 |
-| Large posters | w500 |
-| Portrait detail posters | w780 |
+| Thumbnails, provider & studio logos | w92 |
+| Cast, crew, reviews & compact profiles | w185 |
+| Standard movie cards | w342 (srcset: w185, w342, w500) |
+| Movie detail posters | w500 (srcset: w342, w500, w780) |
+| Gallery thumbnails | w300 (srcset: w300, w780) |
+| Actor detail profiles | h632 |
 | Standard backdrops | w780 |
-| Hero and wide detail backdrops | w1280 |
+| Hero and wide detail backdrops | w1280 (srcset: w780, w1280) |
 
 The component does not use `original` for routine UI assets.
 

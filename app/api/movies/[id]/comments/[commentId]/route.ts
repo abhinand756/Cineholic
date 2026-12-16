@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import connectToDatabase from "@/lib/mongodb";
 import Comment from "@/models/Comment";
@@ -15,7 +16,7 @@ export async function DELETE(_req: Request, { params }: RouteContext) {
   }
 
   try {
-    const { commentId } = await params;
+    const { id, commentId } = await params;
 
     await connectToDatabase();
     const result = await Comment.deleteOne({
@@ -29,6 +30,8 @@ export async function DELETE(_req: Request, { params }: RouteContext) {
         { status: 404 }
       );
     }
+
+    revalidatePath(`/movies/${id}`);
 
     return NextResponse.json({ deleted: true });
   } catch (error) {

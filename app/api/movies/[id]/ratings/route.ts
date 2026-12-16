@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import connectToDatabase from "@/lib/mongodb";
 import Rating from "@/models/Rating";
@@ -32,6 +33,7 @@ export async function POST(req: Request, { params }: RouteContext) {
 
     if (value === null) {
       await Rating.deleteOne({ movieId, userId: session.user.id });
+      revalidatePath(`/movies/${movieId}`);
       return NextResponse.json({ rating: null, message: "Rating removed" });
     }
 
@@ -44,6 +46,7 @@ export async function POST(req: Request, { params }: RouteContext) {
       { $set: { value } },
       { new: true, upsert: true }
     );
+    revalidatePath(`/movies/${movieId}`);
 
     return NextResponse.json({ rating }, { status: 200 });
   } catch (error) {

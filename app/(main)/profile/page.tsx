@@ -18,8 +18,10 @@ import Like from "@/models/Like";
 import Rating from "@/models/Rating";
 import User from "@/models/User";
 import WatchlistItem from "@/models/WatchlistItem";
-import { tmdb } from "@/lib/tmdb";
+import { getGenres, tmdb } from "@/lib/tmdb";
 import { getRecentlyViewed } from "@/lib/recently-viewed";
+import { posterImage } from "@/lib/movie-utils";
+import type { MovieDetails } from "@/types";
 
 import { Avatar, AvatarFallback, AvatarImage, getInitials } from "@/components/ui/Avatar";
 import { MovieCard } from "@/components/movie/MovieCard";
@@ -51,37 +53,40 @@ export default async function ProfilePage() {
   const displayName = dbUser?.name ?? session.user.name ?? "";
   const displayImage = dbUser?.image ?? session.user.image ?? null;
 
-  const [ratings, likeCount, commentCount, watchlistItems, recentViews] =
+  const [ratings, likeCount, commentCount, watchlistItems, recentViews, genreNames] =
     await Promise.all([
       Rating.find({ userId }).sort({ createdAt: -1 }).limit(12).lean(),
       Like.countDocuments({ userId }),
       Comment.countDocuments({ userId }),
       WatchlistItem.find({ userId }).sort({ createdAt: -1 }).limit(12).lean(),
       getRecentlyViewed(userId, RECENTLY_VIEWED_LIMIT),
+      getGenres(),
     ]);
 
-  const ratedMovies = await Promise.all(
-    ratings.map(async (r) => {
+  // Deduplicate movie IDs across ratings, watchlist, and recently viewed
+  const uniqueIds = [
+    ...new Set([
+      ...ratings.map((r) => r.movieId),
+      ...watchlistItems.map((w) => w.movieId),
+      ...recentViews.slice(0, RECENTLY_VIEWED_LIMIT).map((v) => v.movieId),
+    ]),
+  ];
+
+  const summaryEntries = await Promise.all(
+    uniqueIds.map(async (id) => {
       try {
-        const movie = await tmdb.movieDetails(r.movieId);
-        return {
-          id: r.movieId,
-          title: movie.title,
-          poster_path: movie.poster_path,
-          genres: movie.genres,
-        };
+        const movie = await tmdb.movieSummary(id);
+        return [id, movie] as const;
       } catch {
-        return null;
+        return [id, null] as const;
       }
     })
   );
+  const summaryMap = new Map<number, MovieDetails | null>(summaryEntries);
 
-  const watchlistMovieIds = watchlistItems.map((w) => w.movieId);
-  const watchlistMovies = await Promise.all(
-    watchlistMovieIds.slice(0, 12).map(async (id) => {
-      try {
-        const movie = await tmdb.movieDetails(id);
-        return {
+  const toMovieCardData = (movie: MovieDetails | null | undefined) =>
+    movie
+      ? {
           id: movie.id,
           title: movie.title,
           poster_path: movie.poster_path,
@@ -97,13 +102,25 @@ export default async function ProfilePage() {
           original_title: movie.original_title,
           popularity: movie.popularity,
           video: movie.video,
-        };
-      } catch {
-        return null;
-      }
-    })
-  );
-  const movies = watchlistMovies.filter(Boolean);
+        }
+      : null;
+
+  const ratedMovies = ratings.map((r) => {
+    const movie = summaryMap.get(r.movieId);
+    return movie
+      ? {
+          id: r.movieId,
+          title: movie.title,
+          poster_path: movie.poster_path,
+          genres: movie.genres,
+        }
+      : null;
+  });
+
+  const movies = watchlistItems
+    .slice(0, 12)
+    .map((w) => toMovieCardData(summaryMap.get(w.movieId)))
+    .filter(Boolean);
 
   const genreMap = new Map<number, number>();
   for (const m of [...ratedMovies, ...movies]) {
@@ -115,35 +132,11 @@ export default async function ProfilePage() {
   const sortedGenres = [...genreMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   const maxGenreCount = sortedGenres[0]?.[1] ?? 1;
 
-  const recentMovies = await Promise.all(
-    recentViews.slice(0, RECENTLY_VIEWED_LIMIT).map(async (v) => {
-      try {
-        const movie = await tmdb.movieDetails(v.movieId);
-        return {
-          id: movie.id,
-          title: movie.title,
-          poster_path: movie.poster_path,
-          backdrop_path: movie.backdrop_path,
-          overview: movie.overview,
-          release_date: movie.release_date,
-          vote_average: movie.vote_average,
-          vote_count: movie.vote_count,
-          genres: movie.genres,
-          genre_ids: movie.genres.map((g) => g.id),
-          adult: movie.adult,
-          original_language: movie.original_language,
-          original_title: movie.original_title,
-          popularity: movie.popularity,
-          video: movie.video,
-        };
-      } catch {
-        return null;
-      }
-    })
-  );
-  const recent = recentMovies.filter(Boolean);
+  const recent = recentViews
+    .slice(0, RECENTLY_VIEWED_LIMIT)
+    .map((v) => toMovieCardData(summaryMap.get(v.movieId)))
+    .filter(Boolean);
   const level = cineLevel(ratings.length, commentCount);
-  const genreNames = await tmdb.genres();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 w-full">
@@ -304,15 +297,17 @@ export default async function ProfilePage() {
                 <Link
                   key={(r._id as string).toString()}
                   href={`/movies/${r.movieId}`}
+                  prefetch={false}
                   className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 transition-colors hover:border-brand/40"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-surface-2">
                       {movie?.poster_path && (
                         <CdnImage
-                          src={`https://image.tmdb.org/t/p/w92${movie.poster_path}`}
+                          src={posterImage(movie.poster_path, "w92")}
                           alt={movie.title}
                           fill
+                          sizes="40px"
                           className="object-cover"
                         />
                       )}

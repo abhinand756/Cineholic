@@ -66,6 +66,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.hasCustomImage =
+          typeof user.image === "string" && user.image.startsWith("data:");
       }
       if (typeof token.picture === "string" && token.picture.startsWith("data:")) {
         delete token.picture;
@@ -75,6 +77,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     session({ session, token }) {
       if (session.user) {
         session.user.id = (token.id as string) ?? token.sub;
+        session.user.hasCustomImage = Boolean(token.hasCustomImage);
       }
       return session;
     },

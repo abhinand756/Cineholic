@@ -19,6 +19,7 @@ import {
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
+import { useUserAvatar } from "@/components/providers";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -53,23 +54,9 @@ const itemVariants: Variants = {
 export function Navbar() {
   const pathname = usePathname();
   const { data: session, status } = useSession();
+  const avatarSrc = useUserAvatar();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (status !== "authenticated" || session?.user?.image) return;
-    let cancelled = false;
-    fetch("/api/current-user")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled) setAvatarUrl(data?.user?.image ?? null);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [status, session?.user?.image]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -99,8 +86,6 @@ export function Navbar() {
     .slice(0, 2)
     .join("")
     .toUpperCase();
-
-  const avatarSrc = session?.user?.image ?? avatarUrl;
 
   return (
     <header
@@ -445,6 +430,7 @@ function MenuLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       className="flex items-center gap-3 px-4 py-3 text-sm text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
     >
       {icon}

@@ -8,7 +8,7 @@ const FALLBACK_IMAGE =
 
 interface CdnImageProps
   extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet"> {
-  src: string;
+  src: string | null | undefined;
   alt: string;
   fill?: boolean;
   preload?: boolean;
@@ -28,11 +28,8 @@ export function CdnImage({
   ...props
 }: CdnImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const failed = failedSrc === src;
-
-  if (!isDirectImageUrl(src)) {
-    return null;
-  }
+  const validSrc = isDirectImageUrl(src) ? src! : null;
+  const failed = !validSrc || failedSrc === validSrc;
 
   const fillStyle: CSSProperties | undefined = fill
     ? { position: "absolute", inset: 0, width: "100%", height: "100%" }
@@ -42,8 +39,8 @@ export function CdnImage({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       {...props}
-      src={failed ? FALLBACK_IMAGE : src}
-      srcSet={failed ? undefined : tmdbSrcSet(src, srcSetWidths ?? [])}
+      src={failed ? FALLBACK_IMAGE : validSrc}
+      srcSet={failed || !srcSetWidths?.length ? undefined : tmdbSrcSet(validSrc, srcSetWidths)}
       alt={alt}
       loading={preload ? "eager" : loading ?? "lazy"}
       fetchPriority={preload ? "high" : props.fetchPriority}
@@ -52,7 +49,7 @@ export function CdnImage({
       style={{ ...fillStyle, ...style }}
       onError={(event) => {
         onError?.(event);
-        if (!failed) setFailedSrc(src);
+        if (validSrc && !failed) setFailedSrc(validSrc);
       }}
     />
   );

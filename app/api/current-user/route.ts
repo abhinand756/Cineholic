@@ -7,7 +7,10 @@ import User from "@/models/User";
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
-    return NextResponse.json({ user: null });
+    return NextResponse.json(
+      { user: null },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   }
 
   await connectToDatabase();
@@ -15,12 +18,15 @@ export async function GET() {
     .select("name email image")
     .lean();
 
-  return NextResponse.json({
-    user: {
-      id: session.user.id,
-      name: dbUser?.name ?? session.user.name ?? null,
-      email: dbUser?.email ?? session.user.email ?? null,
-      image: dbUser?.image ?? null,
+  return NextResponse.json(
+    {
+      user: {
+        id: session.user.id,
+        name: dbUser?.name ?? session.user.name ?? null,
+        email: dbUser?.email ?? session.user.email ?? null,
+        image: dbUser?.image ?? null,
+      },
     },
-  });
+    { headers: { "Cache-Control": "private, no-store" } }
+  );
 }

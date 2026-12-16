@@ -26,6 +26,7 @@ export function GenreChips({ genres }: { genres: Genre[] }) {
         <motion.div key={genre.id} variants={item}>
           <Link
             href={`/genre/${genre.id}`}
+            prefetch={false}
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-zinc-300 transition-all duration-200 hover:border-brand/50 hover:bg-brand/10 hover:text-white"
           >
             {genre.name}

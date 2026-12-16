@@ -6,13 +6,20 @@ import type {
 
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
 
+export type PosterSize = "w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
+export type BackdropSize = "w300" | "w780" | "w1280" | "original";
+export type ProfileSize = "w45" | "w185" | "h632" | "original";
+export type LogoSize = "w45" | "w92" | "w154" | "w185" | "w300" | "w500" | "original";
+export type TmdbImageSize = PosterSize | BackdropSize | ProfileSize | LogoSize;
+
 const DIRECT_IMAGE_HOSTS = new Set([
   "image.tmdb.org",
   "secure.gravatar.com",
   "gravatar.com",
 ]);
 
-export function isDirectImageUrl(src: string): boolean {
+export function isDirectImageUrl(src: string | null | undefined): boolean {
+  if (!src) return false;
   try {
     const url = new URL(src);
     return url.protocol === "https:" && DIRECT_IMAGE_HOSTS.has(url.hostname);
@@ -25,17 +32,21 @@ export function tmdbSrcSet(
   src: string,
   widths: number[]
 ): string | undefined {
-  if (!src.startsWith(`${IMAGE_BASE_URL}/`)) return undefined;
+  if (!src.startsWith(`${IMAGE_BASE_URL}/`) || widths.length === 0) {
+    return undefined;
+  }
 
-  return widths
+  const entries = widths
+    .filter((w) => Number.isFinite(w) && w > 0)
     .map((width) => {
       const sized = src.replace(
-        /\/t\/p\/(?:w\d+|original)\//,
+        /\/t\/p\/(?:w\d+|h\d+|original)\//,
         `/t/p/w${width}/`
       );
       return `${sized} ${width}w`;
-    })
-    .join(", ");
+    });
+
+  return entries.length > 0 ? entries.join(", ") : undefined;
 }
 
 /**
@@ -44,20 +55,50 @@ export function tmdbSrcSet(
  */
 export function tmdbImage(
   path: string | null | undefined,
-  size: string = "w500"
+  size: TmdbImageSize = "w500"
 ): string | null {
   if (!path) return null;
-  return `${IMAGE_BASE_URL}/${size}${path}`;
+  const trimmed = path.trim();
+  if (!trimmed) return null;
+  const normalized = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  return `${IMAGE_BASE_URL}/${size}${normalized}`;
 }
 
-export const posterImage = (path: string | null | undefined, size = "w500") =>
-  tmdbImage(path, size);
+export const posterImage = (
+  path: string | null | undefined,
+  size: PosterSize = "w342"
+) => tmdbImage(path, size);
 
-export const backdropImage = (path: string | null | undefined, size = "w1280") =>
-  tmdbImage(path, size);
+export const backdropImage = (
+  path: string | null | undefined,
+  size: BackdropSize = "w1280"
+) => tmdbImage(path, size);
 
-export const profileImage = (path: string | null | undefined, size = "w185") =>
-  tmdbImage(path, size);
+export const profileImage = (
+  path: string | null | undefined,
+  size: ProfileSize = "w185"
+) => tmdbImage(path, size);
+
+export const logoImage = (
+  path: string | null | undefined,
+  size: LogoSize = "w92"
+) => tmdbImage(path, size);
+
+/** Resolve TMDB review author avatar paths, including embedded Gravatar URLs. */
+export function reviewAvatarImage(
+  avatarPath: string | null | undefined
+): string | null {
+  if (!avatarPath) return null;
+  const trimmed = avatarPath.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/http://") || trimmed.startsWith("/https://")) {
+    return trimmed.slice(1).replace(/^http:\/\//, "https://");
+  }
+  if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+    return trimmed.replace(/^http:\/\//, "https://");
+  }
+  return profileImage(trimmed, "w185");
+}
 
 export function genreName(id: number, genres?: Genre[]): string {
   return genres?.find((g) => g.id === id)?.name ?? String(id);

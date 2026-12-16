@@ -19,18 +19,34 @@ export function HeroBanner({
   detailsMap?: Record<number, MovieDetails>;
 }) {
   const [current, setCurrent] = useState(0);
+  const [visitedSlides, setVisitedSlides] = useState<Set<number>>(() => new Set([0]));
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  const markVisited = useCallback((index: number) => {
+    setVisitedSlides((prev) => {
+      if (prev.has(index)) return prev;
+      const next = new Set(prev);
+      next.add(index);
+      return next;
+    });
+  }, []);
+
   const goTo = useCallback((index: number) => {
-    setCurrent((index + movies.length) % movies.length);
-  }, [movies.length]);
+    const normalized = (index + movies.length) % movies.length;
+    markVisited(normalized);
+    setCurrent(normalized);
+  }, [movies.length, markVisited]);
 
   const startTimer = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
-      setCurrent((c) => (c + 1) % movies.length);
+      setCurrent((c) => {
+        const nextIndex = (c + 1) % movies.length;
+        markVisited(nextIndex);
+        return nextIndex;
+      });
     }, AUTOPLAY_DELAY);
-  }, [movies.length]);
+  }, [movies.length, markVisited]);
 
   useEffect(() => {
     startTimer();
@@ -48,36 +64,39 @@ export function HeroBanner({
       onMouseLeave={startTimer}
     >
       <AnimatePresence mode="popLayout">
-        {movies.map((movie, i) => (
-          <motion.div
-            key={movie.id}
-            initial={
-              i === current ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.05 }
-            }
-            animate={
-              i === current
-                ? { opacity: 1, scale: 1 }
-                : { opacity: 0, scale: 1.02 }
-            }
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className={`absolute inset-0 ${i === current ? "pointer-events-auto" : "pointer-events-none"}`}
-          >
-            {movie.backdrop_path ? (
-              <CdnImage
-                src={backdropImage(movie.backdrop_path, "w1280") ?? ""}
-                alt={movie.title}
-                fill
-                preload={i === 0}
-                sizes="(min-width: 1920px) 1920px, 100vw"
-                srcSetWidths={[780, 1280]}
-                className="object-cover object-center"
-              />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-surface-2 to-surface" />
-            )}
-          </motion.div>
-        ))}
+        {movies.map((movie, i) => {
+          if (i !== current && !visitedSlides.has(i)) return null;
+          return (
+            <motion.div
+              key={movie.id}
+              initial={
+                i === current ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.05 }
+              }
+              animate={
+                i === current
+                  ? { opacity: 1, scale: 1 }
+                  : { opacity: 0, scale: 1.02 }
+              }
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className={`absolute inset-0 ${i === current ? "pointer-events-auto" : "pointer-events-none"}`}
+            >
+              {movie.backdrop_path ? (
+                <CdnImage
+                  src={backdropImage(movie.backdrop_path, "w1280")}
+                  alt={movie.title}
+                  fill
+                  preload={i === 0}
+                  sizes="(min-width: 1920px) 1920px, 100vw"
+                  srcSetWidths={[780, 1280]}
+                  className="object-cover object-center"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-surface-2 to-surface" />
+              )}
+            </motion.div>
+          );
+        })}
       </AnimatePresence>
 
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/10" />
@@ -141,6 +160,7 @@ export function HeroBanner({
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href={`/movies/${active.id}`}
+                prefetch={false}
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-white shadow-xl shadow-brand/30 transition-all hover:bg-brand-dim active:scale-[0.97]"
               >
                 <Play className="h-5 w-5 fill-white" />
@@ -148,6 +168,7 @@ export function HeroBanner({
               </Link>
               <Link
                 href={`/movies/${active.id}#comments`}
+                prefetch={false}
                 className="glass inline-flex h-12 items-center gap-2 rounded-full border border-white/15 px-7 font-medium text-white transition-all hover:bg-white/10 active:scale-[0.97]"
               >
                 Reviews & Ratings

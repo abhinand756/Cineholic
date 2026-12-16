@@ -8,6 +8,12 @@ import { profileImage } from "@/lib/movie-utils";
 import { CdnImage } from "@/components/ui/CdnImage";
 import { LoadError } from "@/components/ui/StateMessages";
 
+export const revalidate = 21600;
+
+export function generateStaticParams() {
+  return [];
+}
+
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
@@ -45,6 +51,7 @@ export default async function CrewPage({ params }: RouteParams) {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href={`/movies/${movieId}`}
+        prefetch={false}
         className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-400 transition-colors hover:text-brand"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -72,16 +79,16 @@ export default async function CrewPage({ params }: RouteParams) {
               <Link
                 key={member.id}
                 href={`/person/${member.id}`}
+                prefetch={false}
                 className="group flex items-start gap-3 rounded-2xl border border-line bg-surface p-3.5 transition-colors hover:border-brand/40"
               >
                 <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
                   {member.profile_path ? (
                     <CdnImage
-                      src={profileImage(member.profile_path, "w185")!}
+                      src={profileImage(member.profile_path, "w185")}
                       alt={member.name}
                       fill
                       sizes="64px"
-                      srcSetWidths={[185]}
                       className="object-cover"
                     />
                   ) : (
@@ -123,16 +130,16 @@ export default async function CrewPage({ params }: RouteParams) {
               <Link
                 key={`${member.id}-${member.job}`}
                 href={`/person/${member.id}`}
+                prefetch={false}
                 className="group flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 transition-colors hover:border-brand/40"
               >
                 <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
                   {member.profile_path ? (
                     <CdnImage
-                      src={profileImage(member.profile_path, "w185")!}
+                      src={profileImage(member.profile_path, "w185")}
                       alt={member.name}
                       fill
                       sizes="44px"
-                      srcSetWidths={[185]}
                       className="object-cover"
                     />
                   ) : (

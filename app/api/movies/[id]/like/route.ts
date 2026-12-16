@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import connectToDatabase from "@/lib/mongodb";
 import Like from "@/models/Like";
@@ -37,6 +38,7 @@ export async function POST(req: Request, { params }: RouteContext) {
     }
 
     const count = await Like.countDocuments({ movieId });
+    revalidatePath(`/movies/${movieId}`);
 
     return NextResponse.json({ liked, count });
   } catch (error) {

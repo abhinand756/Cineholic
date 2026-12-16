@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useSession, signIn } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare, Send, ThumbsUp, Trash2 } from "lucide-react";
@@ -10,6 +9,8 @@ import type { Comment } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { Avatar, AvatarFallback, AvatarImage, getInitials } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
+import { useUserAvatar } from "@/components/providers";
+import { useMovieUserState } from "@/components/movie/MovieUserStateProvider";
 
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -33,25 +34,15 @@ export function CommentSection({
   count: number;
 }) {
   const { data: session, status } = useSession();
-  const router = useRouter();
+  const avatarSrc = useUserAvatar();
+  const { upvotedCommentIds } = useMovieUserState();
   const [comments, setComments] = useState<Comment[]>(initialComments);
+  const [upvoteOverrides, setUpvoteOverrides] = useState<
+    Record<string, { upvotedByMe: boolean; upvoteCount: number }>
+  >({});
+  const [commentCount, setCommentCount] = useState(count);
   const [text, setText] = useState("");
   const [posting, setPosting] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (status !== "authenticated" || session?.user?.image) return;
-    let cancelled = false;
-    fetch("/api/current-user")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled) setAvatarUrl(data?.user?.image ?? null);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [status, session?.user?.image]);
 
   const submit = async () => {
     const trimmed = text.trim();
@@ -68,8 +59,8 @@ export function CommentSection({
       if (res.ok) {
         const data = await res.json();
         setComments((prev) => [data.comment, ...prev]);
+        setCommentCount((n) => n + 1);
         setText("");
-        router.refresh();
       } else {
         const err = await res.json();
         alert(err.error ?? "Failed to post comment");
@@ -85,7 +76,7 @@ export function CommentSection({
     });
     if (res.ok) {
       setComments((prev) => prev.filter((c) => c._id !== commentId));
-      router.refresh();
+      setCommentCount((n) => Math.max(0, n - 1));
     }
   };
 
@@ -97,18 +88,15 @@ export function CommentSection({
     );
     if (res.ok) {
       const data = await res.json();
-      setComments((prev) =>
-        prev.map((c) =>
-          c._id === commentId
-            ? { ...c, upvotedByMe: data.upvoted, upvoteCount: data.upvoteCount }
-            : c
-        )
-      );
-      router.refresh();
+      setUpvoteOverrides((prev) => ({
+        ...prev,
+        [commentId]: {
+          upvotedByMe: data.upvoted,
+          upvoteCount: data.upvoteCount,
+        },
+      }));
     }
   };
-
-  const avatarSrc = session?.user?.image ?? avatarUrl;
 
   return (
     <section id="comments" className="scroll-mt-24">
@@ -116,7 +104,7 @@ export function CommentSection({
         <MessageSquare className="h-5 w-5 text-brand" />
         <h2 className="text-xl font-bold">
           Discussion
-          <span className="ml-2 text-sm font-normal text-zinc-500">({count})</span>
+          <span className="ml-2 text-sm font-normal text-zinc-500">({commentCount})</span>
         </h2>
       </div>
 
@@ -169,6 +157,13 @@ export function CommentSection({
           <AnimatePresence initial={false}>
             {comments.map((comment) => {
               const isOwner = session?.user?.id === comment.userId;
+              const override = upvoteOverrides[comment._id];
+              const upvotedByMe =
+                override?.upvotedByMe ??
+                (upvotedCommentIds
+                  ? upvotedCommentIds.has(comment._id)
+                  : comment.upvotedByMe);
+              const upvoteCount = override?.upvoteCount ?? comment.upvoteCount;
               return (
                 <motion.div
                   key={comment._id}
@@ -203,13 +198,13 @@ export function CommentSection({
                       aria-label="Upvote comment"
                       className={cn(
                         "flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all active:scale-90",
-                        comment.upvotedByMe
+                        upvotedByMe
                           ? "border-brand/50 bg-brand/15 text-brand"
                           : "border-line text-zinc-500 hover:border-brand/40 hover:text-brand"
                       )}
                     >
                       <ThumbsUp className="h-3.5 w-3.5" />
-                      {comment.upvoteCount > 0 ? comment.upvoteCount : "Helpful"}
+                      {upvoteCount > 0 ? upvoteCount : "Helpful"}
                     </button>
                     {isOwner && (
                       <button
